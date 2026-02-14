@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine Mini Project</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: black;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* CURSOR */
+        .cursor {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            background: white;
+            mix-blend-mode: difference;
+            z-index: 9999;
+        }
+
+        /* MEMORY BACKGROUND */
+        #memoryBg {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 2px;
+            background: black;
+        }
+
+        #memoryBg img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            filter: brightness(0);
+        }
+
+        /* SPOTLIGHT */
+        #spotlight {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+            mix-blend-mode: overlay;
+        }
+
+        /* PHOTO EFFECT */
+        .blur-img {
+            filter: blur(8px) grayscale(100%);
+            transition: .5s ease;
+            cursor: pointer;
+        }
+
+        .blur-img:hover {
+            filter: blur(0) grayscale(0);
+            transform: scale(1.12);
+            box-shadow: 0 0 50px rgba(255, 255, 255, 0.5);
+            z-index: 5;
+        }
+
+        /* MARQUEE */
+        @keyframes scrollLeft {
+            from {
+                transform: translateX(0)
+            }
+
+            to {
+                transform: translateX(-50%)
+            }
+        }
+
+        @keyframes scrollRight {
+            from {
+                transform: translateX(-50%)
+            }
+
+            to {
+                transform: translateX(0)
+            }
+        }
+
+        .marquee-left {
+            animation: scrollLeft 60s linear infinite;
+        }
+
+        .marquee-right {
+            animation: scrollRight 60s linear infinite;
+        }
+
+        /* MODAL */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .modal-content {
+            background: #111;
+            border: 1px solid white;
+            padding: 20px;
+            max-width: 90%;
+            max-height: 90%;
+        }
+
+        #btnNo {
+            position: relative;
+            transition: transform .2s ease;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="memoryBg"></div>
+    <div id="spotlight"></div>
+    <div class="cursor" id="cursor"></div>
+
+    <!-- SECTION 1 -->
+    <section id="section1" class="h-screen flex flex-col justify-center items-center text-center px-6 relative z-10">
+        <h1 id="typing1" class="text-2xl md:text-4xl font-light"></h1>
+        <button id="btn1" class="mt-8 px-6 py-3 border border-white hidden hover:bg-white hover:text-black transition">
+            klik aku dong
+        </button>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="section2"
+        class="h-screen flex flex-col justify-center items-center text-center px-6 hidden relative z-10">
+        <h2 id="typing2" class="text-lg md:text-3xl font-light mb-8"></h2>
+
+        <div id="loveButtons" class="hidden flex gap-6">
+            <button id="btnYes" class="px-6 py-3 border border-white hover:bg-white hover:text-black transition">
+                iya sayanggg
+            </button>
+
+            <button id="btnNo" class="px-6 py-3 border border-white hover:bg-white hover:text-black transition">
+                hmmmm
+            </button>
+        </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="section3" class="hidden relative z-10">
+
+        <section class="py-20 text-center">
+            <h2 class="text-2xl md:text-3xl mb-10 tracking-widest">OUR FIRST DATE</h2>
+            <div id="embunGrid" class="overflow-hidden"></div>
+        </section>
+
+        <section class="py-20 text-center">
+            <h2 class="text-2xl md:text-3xl mb-10 tracking-widest">GOLAGA</h2>
+            <div id="golagaGrid" class="overflow-hidden"></div>
+        </section>
+
+        <section class="py-20 text-center">
+            <h2 class="text-2xl md:text-3xl mb-10 tracking-widest">LAST DAY</h2>
+            <div id="showGrid" class="overflow-hidden"></div>
+        </section>
+
+    </section>
+
+    <!-- MODAL -->
+    <div id="imageModal" class="modal hidden" onclick="closeModal()">
+        <div class="modal-content text-center" onclick="event.stopPropagation()">
+            <img id="modalImage" class="max-h-[75vh] mx-auto mb-4 object-contain">
+            <p id="modalCaption" class="text-sm tracking-wide"></p>
+        </div>
+    </div>
+
+    <script>
+
+        /* CURSOR + SPOTLIGHT */
+        const cursor = document.getElementById("cursor");
+        const spotlight = document.getElementById("spotlight");
+
+        document.addEventListener("mousemove", e => {
+            cursor.style.left = e.clientX + "px";
+            cursor.style.top = e.clientY + "px";
+
+            const hue = (e.clientX / window.innerWidth) * 360;
+            cursor.style.background = `hsl(${hue},100%,70%)`;
+
+            spotlight.style.background =
+                `radial-gradient(circle 240px at ${e.clientX}px ${e.clientY}px,
+        rgba(255,255,255,0.95) 0%,
+        rgba(0,0,0,0.98) 75%)`;
+        });
+
+        /* MEMORY BG */
+        const memoryBg = document.getElementById("memoryBg");
+        let allImages = [];
+
+        for (let i = 1; i <= 14; i++) allImages.push(`assets/images/embun-${i}.jpeg`);
+        for (let i = 1; i <= 26; i++) allImages.push(`assets/images/golaga-${i}.jpeg`);
+        for (let i = 1; i <= 10; i++) allImages.push(`assets/images/show-${i}.jpeg`);
+
+        allImages.sort(() => Math.random() - 0.5);
+
+        allImages.forEach(src => {
+            const img = document.createElement("img");
+            img.src = src;
+            memoryBg.appendChild(img);
+        });
+
+        /* SECTION 1 */
+        const text1 = "Semoga kamu suka project dadakan ini";
+        let i = 0;
+
+        function typeLanding() {
+            if (i < text1.length) {
+                typing1.innerHTML += text1.charAt(i);
+                i++;
+                setTimeout(typeLanding, 50);
+            } else {
+                btn1.classList.remove("hidden");
+            }
+        }
+        typeLanding();
+
+        btn1.onclick = () => {
+            section1.classList.add("hidden");
+            section2.classList.remove("hidden");
+            startTypingLines();
+        };
+
+        /* 4 LINES */
+        const lines = [
+            "Aku nggak jago bikin hal romantis.",
+            "Tapi aku coba bikin ini.",
+            "Karena kamu pantas dapet sesuatu yang spesial.",
+            "Dan semua kenangan ini..."
+        ];
+
+        let lineIndex = 0;
+        let charIndex = 0;
+
+        function startTypingLines() {
+            typeLines();
+        }
+
+        function typeLines() {
+            if (charIndex < lines[lineIndex].length) {
+                typing2.innerHTML += lines[lineIndex].charAt(charIndex);
+                charIndex++;
+                setTimeout(typeLines, 50);
+            } else {
+                setTimeout(() => {
+                    typing2.innerHTML = "";
+                    charIndex = 0;
+                    lineIndex++;
+                    if (lineIndex < lines.length) {
+                        typeLines();
+                    } else {
+                        typeLoveQuestion();
+                    }
+                }, 1200);
+            }
+        }
+
+        /* LOVE QUESTION */
+        const loveText = "Do You Loved Me?";
+        let loveIndex = 0;
+
+        function typeLoveQuestion() {
+            if (loveIndex < loveText.length) {
+                typing2.innerHTML += loveText.charAt(loveIndex);
+                loveIndex++;
+                setTimeout(typeLoveQuestion, 60);
+            } else {
+                loveButtons.classList.remove("hidden");
+            }
+        }
+
+        /* YES BUTTON */
+        let yesCount = 0;
+        btnYes.onclick = () => {
+            yesCount++;
+            btnYes.style.transform = `scale(${1 + yesCount * 0.25})`;
+
+            if (yesCount >= 5) {
+                section2.classList.add("hidden");
+                section3.classList.remove("hidden");
+                memoryBg.style.display = "none";
+                spotlight.style.display = "none";
+            }
+        };
+
+        /* NO BUTTON RUN */
+        btnNo.addEventListener("mouseenter", () => {
+            const x = Math.random() * 300 - 150;
+            const y = Math.random() * 300 - 150;
+            btnNo.style.transform = `translate(${x}px, ${y}px)`;
+        });
+
+        /* MARQUEE WITH BIGGER PHOTOS */
+        function createMarquee(containerId, prefix, total, sectionLabel, isLastDay = false) {
+            const container = document.getElementById(containerId);
+
+            for (let row = 0; row < 2; row++) {
+
+                const wrapper = document.createElement("div");
+                wrapper.className = `flex whitespace-nowrap ${row % 2 === 0 ? "marquee-left" : "marquee-right"}`;
+
+                for (let repeat = 0; repeat < 2; repeat++) {
+                    for (let i = 1; i <= total; i++) {
+
+                        const img = document.createElement("img");
+                        img.src = `assets/images/${prefix}-${i}.jpeg`;
+                        img.className = "blur-img object-cover";
+
+                        img.onclick = () => {
+                            openModal(img.src, `${sectionLabel} - ${prefix.toUpperCase()} #${i}`);
+                        };
+
+                        const isLandscape = Math.random() > 0.5;
+
+                        if (isLandscape) {
+                            img.style.height = isLastDay
+                                ? "clamp(260px, 28vw, 340px)"
+                                : "clamp(220px, 22vw, 300px)";
+                            img.style.width = isLastDay
+                                ? "clamp(460px, 42vw, 560px)"
+                                : "clamp(380px, 34vw, 480px)";
+                        } else {
+                            img.style.height = isLastDay
+                                ? "clamp(320px, 32vw, 420px)"
+                                : "clamp(260px, 26vw, 340px)";
+                            img.style.width = isLastDay
+                                ? "clamp(260px, 24vw, 320px)"
+                                : "clamp(200px, 20vw, 260px)";
+                        }
+
+                        img.style.marginRight = "6px";
+                        wrapper.appendChild(img);
+                    }
+                }
+
+                container.appendChild(wrapper);
+            }
+        }
+
+        function openModal(src, caption) {
+            modalImage.src = src;
+            modalCaption.innerText = caption;
+            imageModal.classList.remove("hidden");
+        }
+
+        function closeModal() {
+            imageModal.classList.add("hidden");
+        }
+
+        createMarquee("embunGrid", "embun", 14, "FIRST DATE");
+        createMarquee("golagaGrid", "golaga", 26, "GOLAGA");
+        createMarquee("showGrid", "show", 10, "LAST DAY", true);
+
+    </script>
+
+</body>
+
+</html>
