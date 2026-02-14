@@ -17,7 +17,6 @@
             overflow-x: hidden;
         }
 
-        /* CURSOR */
         .cursor {
             width: 18px;
             height: 18px;
@@ -29,7 +28,6 @@
             z-index: 9999;
         }
 
-        /* MEMORY BACKGROUND */
         #memoryBg {
             position: fixed;
             inset: 0;
@@ -47,7 +45,6 @@
             filter: brightness(0);
         }
 
-        /* SPOTLIGHT */
         #spotlight {
             position: fixed;
             inset: 0;
@@ -56,7 +53,6 @@
             mix-blend-mode: overlay;
         }
 
-        /* PHOTO EFFECT */
         .blur-img {
             filter: blur(8px) grayscale(100%);
             transition: .5s ease;
@@ -70,7 +66,6 @@
             z-index: 5;
         }
 
-        /* MARQUEE */
         @keyframes scrollLeft {
             from {
                 transform: translateX(0)
@@ -99,7 +94,6 @@
             animation: scrollRight 60s linear infinite;
         }
 
-        /* MODAL */
         .modal {
             position: fixed;
             inset: 0;
@@ -131,7 +125,6 @@
     <div id="spotlight"></div>
     <div class="cursor" id="cursor"></div>
 
-    <!-- SECTION 1 -->
     <section id="section1" class="h-screen flex flex-col justify-center items-center text-center px-6 relative z-10">
         <h1 id="typing1" class="text-2xl md:text-4xl font-light"></h1>
         <button id="btn1" class="mt-8 px-6 py-3 border border-white hidden hover:bg-white hover:text-black transition">
@@ -139,7 +132,6 @@
         </button>
     </section>
 
-    <!-- SECTION 2 -->
     <section id="section2"
         class="h-screen flex flex-col justify-center items-center text-center px-6 hidden relative z-10">
         <h2 id="typing2" class="text-lg md:text-3xl font-light mb-8"></h2>
@@ -155,7 +147,6 @@
         </div>
     </section>
 
-    <!-- SECTION 3 -->
     <section id="section3" class="hidden relative z-10">
 
         <section class="py-20 text-center">
@@ -175,7 +166,6 @@
 
     </section>
 
-    <!-- MODAL -->
     <div id="imageModal" class="modal hidden" onclick="closeModal()">
         <div class="modal-content text-center" onclick="event.stopPropagation()">
             <img id="modalImage" class="max-h-[75vh] mx-auto mb-4 object-contain">
@@ -185,7 +175,6 @@
 
     <script>
 
-        /* CURSOR + SPOTLIGHT */
         const cursor = document.getElementById("cursor");
         const spotlight = document.getElementById("spotlight");
 
@@ -202,7 +191,6 @@
         rgba(0,0,0,0.98) 75%)`;
         });
 
-        /* MEMORY BG */
         const memoryBg = document.getElementById("memoryBg");
         let allImages = [];
 
@@ -218,7 +206,6 @@
             memoryBg.appendChild(img);
         });
 
-        /* SECTION 1 */
         const text1 = "Semoga kamu suka project dadakan ini";
         let i = 0;
 
@@ -239,12 +226,11 @@
             startTypingLines();
         };
 
-        /* 4 LINES */
         const lines = [
-            "Aku nggak jago bikin hal romantis.",
+            "Aku nggak jago bikin gimmick.",
             "Tapi aku coba bikin ini.",
-            "Karena kamu pantas dapet sesuatu yang spesial.",
-            "Dan semua kenangan ini..."
+            "Karena kamu layak dapet something good.",
+            "Son of a Moon fall into Son of a Venus"
         ];
 
         let lineIndex = 0;
@@ -273,8 +259,7 @@
             }
         }
 
-        /* LOVE QUESTION */
-        const loveText = "Do You Loved Me?";
+        const loveText = "Do You Love Me?";
         let loveIndex = 0;
 
         function typeLoveQuestion() {
@@ -287,7 +272,6 @@
             }
         }
 
-        /* YES BUTTON */
         let yesCount = 0;
         btnYes.onclick = () => {
             yesCount++;
@@ -301,14 +285,12 @@
             }
         };
 
-        /* NO BUTTON RUN */
         btnNo.addEventListener("mouseenter", () => {
             const x = Math.random() * 300 - 150;
             const y = Math.random() * 300 - 150;
             btnNo.style.transform = `translate(${x}px, ${y}px)`;
         });
 
-        /* MARQUEE WITH BIGGER PHOTOS */
         function createMarquee(containerId, prefix, total, sectionLabel, isLastDay = false) {
             const container = document.getElementById(containerId);
 
